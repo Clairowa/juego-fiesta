@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#241B4B">
+<title>¿Quién es más probable?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --grape:#241B4B; --grape2:#33276B; --grape3:#43348A;
+  --paper:#FFF4E0; --muted:#C9BFEA;
+  --pink:#FF5C93; --sun:#FFC93C; --aqua:#4FE3C1;
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  min-height:100dvh;background:var(--grape);color:var(--paper);
+  font:500 1rem/1.4 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  touch-action:manipulation;
+}
+#app{max-width:480px;margin:0 auto;padding:20px 18px 40px}
+.screen{display:flex;flex-direction:column;gap:16px}
+h1{font-size:clamp(2.2rem,9vw,3rem);line-height:1;font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(1.5rem,6.4vw,2rem);line-height:1.15;font-weight:800;letter-spacing:-.01em}
+h3{font-size:1.3rem;font-weight:800}
+.sub,.hint,.small{color:var(--muted)}
+.small{font-size:.9rem}
+label{display:flex;flex-direction:column;gap:6px;font-weight:700}
+input,select{
+  font:inherit;font-size:1.1rem;color:var(--paper);background:var(--grape2);
+  border:2px solid var(--grape3);border-radius:14px;padding:12px 14px;min-height:50px;width:100%;
+}
+input::placeholder{color:#8e84c4}
+#code{text-align:center;letter-spacing:.3em;font-weight:800;text-transform:uppercase}
+.btn{
+  display:block;width:100%;min-height:52px;border:0;border-radius:16px;cursor:pointer;
+  font:inherit;font-weight:800;font-size:1.05rem;padding:14px 18px;background:var(--grape3);color:var(--paper);
+}
+.btn.primary{background:var(--sun);color:var(--grape)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.link{background:none;min-height:44px;color:var(--muted);font-weight:700;text-decoration:underline}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
+.err{background:#5b1f3f;border-left:5px solid var(--pink);padding:10px 12px;border-radius:10px}
+
+.emojis{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.emojis button{
+  font-size:1.6rem;aspect-ratio:1;border-radius:14px;border:3px solid transparent;
+  background:var(--grape2);cursor:pointer;
+}
+.emojis button[aria-pressed="true"]{border-color:var(--sun);background:var(--grape3)}
+
+/* Sala de espera */
+.roomcode{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.roomcode strong{font-size:3rem;letter-spacing:.14em;font-weight:800;color:var(--sun)}
+.stage{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:18px 8px;
+  padding:22px 10px;background:var(--grape2);border-radius:28px;min-height:150px;
+}
+.tile{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.av{
+  width:64px;height:64px;border-radius:50%;background:var(--c);
+  display:grid;place-items:center;font-size:2rem;
+  animation:float 2.6s ease-in-out var(--d) infinite alternate;
+}
+.tile.off{opacity:.4}
+.tile.me .nm{color:var(--sun)}
+.nm{font-size:.88rem;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@keyframes float{from{transform:translateY(0)}to{transform:translateY(-9px)}}
+
+/* Pregunta */
+.timer{height:8px;border-radius:99px;background:var(--grape2);overflow:hidden}
+.timer i{display:block;height:100%;width:100%;background:var(--sun);border-radius:inherit;transition:width .25s linear,background .3s}
+.timer i.low{background:var(--pink)}
+.cands{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cand{
+  display:flex;align-items:center;gap:10px;min-height:58px;padding:10px 12px;border-radius:16px;
+  border:3px solid transparent;background:var(--grape2);color:inherit;font:inherit;font-weight:700;
+  text-align:left;cursor:pointer;min-width:0;
+}
+.cand .e{font-size:1.6rem}
+.cand .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.cand[aria-pressed="true"]{border-color:var(--pink);background:#5b2a74}
+.cand[aria-pressed="true"]::after{content:"✓";color:var(--pink);font-weight:800}
+.done{text-align:center;display:flex;flex-direction:column;gap:6px;padding:28px 0}
+.big{font-size:3.4rem}
+
+/* Resultados */
+.winner{
+  background:var(--grape2);border-radius:24px;padding:22px 16px;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+}
+.winner .big{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+.nogrow .winner .big{animation:none}
+@keyframes pop{from{transform:scale(.5)}to{transform:scale(1)}}
+.rows{display:flex;flex-direction:column;gap:12px}
+.row{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center}
+.row .e{font-size:1.5rem;grid-row:span 2}
+.row .n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .v{font-weight:800;color:var(--sun)}
+.track{grid-column:2 / 4;height:14px;border-radius:99px;background:var(--grape2)}
+.bar{height:100%;border-radius:inherit;background:var(--c);width:var(--w);animation:grow .8s cubic-bezier(.2,.8,.2,1)}
+.nogrow .bar{animation:none}
+@keyframes grow{from{width:0}}
+
+/* Final */
+.rank{display:flex;flex-direction:column;gap:10px}
+.card{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;background:var(--grape2);border-radius:18px;padding:12px 14px;align-items:center}
+.card .e{font-size:1.9rem;grid-row:span 2}
+.card .n{font-weight:800}
+.card .t{color:var(--muted);font-size:.92rem}
+
+#toast{
+  position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
+  background:var(--paper);color:var(--grape);font-weight:800;padding:10px 16px;border-radius:99px;
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, onValue, get, set, update, runTransaction, onDisconnect }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+/* ============ 1. CONFIGURACIÓN ============ */
+// Pega aquí los datos de tu proyecto Firebase (ver GUIA.md)
+const firebaseConfig = {
+  apiKey: "PEGA_AQUI",
+  authDomain: "PEGA_AQUI",
+  databaseURL: "PEGA_AQUI",
+  projectId: "PEGA_AQUI",
+  appId: "PEGA_AQUI"
+};
+
+const MAX_PLAYERS = 15;   // máximo de personas en la sala
+const MIN_PLAYERS = 2;    // para empezar (recomendado 3 o más)
+const SECONDS = 20;       // tiempo por pregunta
+const DEFAULT_ROUNDS = 10;
+
+/* ============ 2. BANCO DE PREGUNTAS ============ */
+// t: pregunta · s: título para el resumen final · n: votos permitidos (por defecto 1)
+const QUESTIONS = [
+  {t:"¿Quién es más probable que llegue tarde a su propia boda?", s:"Llegar tarde a su boda"},
+  {t:"¿Quién se quedaría dormido en plena fiesta?", s:"Dormirse en la fiesta"},
+  {t:"¿Quién lloraría primero viendo una película?", s:"Llorar en las películas"},
+  {t:"¿Quién haría el mayor ridículo bailando?", s:"Bailar sin vergüenza"},
+  {t:"¿Quién sobreviviría más tiempo en una isla desierta?", s:"Sobrevivir en una isla"},
+  {t:"¿Quién se haría famoso en TikTok?", s:"Hacerse famoso en TikTok"},
+  {t:"¿Quién le escribiría a su ex a las 3 de la mañana?", s:"Escribirle a su ex de madrugada"},
+  {t:"¿Quién gastaría toda su plata en una sola noche?", s:"Gastar todo en una noche"},
+  {t:"¿Quién se perdería en su propia ciudad?", s:"Perderse en su ciudad"},
+  {t:"Elige a 2: ¿quiénes se casarían primero?", s:"Casarse primero", n:2},
+  {t:"Elige a 2: ¿quiénes harían el mejor dúo para robar un banco?", s:"Robar un banco", n:2},
+  {t:"¿Quién mentiría mejor sin que se le note?", s:"Mentir sin que se note"},
+  {t:"¿Quién se quedaría con el micrófono toda la noche en el karaoke?", s:"Dueño del karaoke"},
+  {t:"¿Quién empezaría una pelea de comida?", s:"Pelea de comida"},
+  {t:"¿Quién se comería la última porción sin preguntar?", s:"Robar la última porción"},
+  {t:"¿Quién dejaría el celular sonando en pleno cine?", s:"Celular sonando en el cine"},
+  {t:"¿Quién llegaría a ser presidente?", s:"Ser presidente"},
+  {t:"¿Quién cambiaría de look después de una ruptura?", s:"Cambio de look tras una ruptura"},
+  {t:"Elige a 2: ¿quiénes serían pareja si estuvieran solteros?", s:"Mejor pareja", n:2},
+  {t:"¿Quién guardaría mejor un secreto?", s:"Guardar secretos"},
+  {t:"¿Quién contaría el secreto de otro «sin querer»?", s:"Chismoso oficial"},
+  {t:"¿Quién sería el último en irse de la fiesta?", s:"Último en irse"},
+  {t:"¿Quién se iría de la fiesta sin despedirse?", s:"Irse sin despedirse"},
+  {t:"Elige a 3: ¿a quiénes llevarías a un apocalipsis zombi?", s:"Equipo anti-zombis", n:3},
+  {t:"¿Quién se pondría a cocinar a medianoche?", s:"Cocinar a medianoche"},
+  {t:"¿Quién olvidaría su propio cumpleaños?", s:"Olvidar su cumpleaños"},
+  {t:"¿Quién ganaría un reality show?", s:"Ganar un reality"},
+  {t:"¿Quién se tatuaría algo por impulso?", s:"Tatuarse por impulso"},
+  {t:"Elige a 2: ¿quiénes entrarían en pánico si se queda trabado el ascensor?", s:"Pánico en el ascensor", n:2},
+  {t:"¿Quién tendría una empresa millonaria?", s:"Empresario millonario"},
+  {t:"¿Quién nombraría a su ex en cualquier conversación?", s:"Nombrar a su ex"},
+  {t:"¿Quién subiría una foto vergonzosa de otro?", s:"Subir fotos vergonzosas"}
+];
+
+const EMOJIS = ["😎","🤠","🥳","😈","🤖","👻","🦄","🐸","🐙","🦊","🐼","🐯","🦁","🐵","🍕","🌮","🔥","⚡","🌈","🎸","👑","💀","🧠","🍀"];
+const COLORS = ["#FF5C93","#FFC93C","#4FE3C1","#8C7BFF","#FF8A4C","#5CC8FF"];
+const LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ";
+
+/* ============ 3. UTILIDADES ============ */
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS = {
+  get(k){ try{ return localStorage.getItem(k); }catch{ return null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch{} },
+  del(k){ try{ localStorage.removeItem(k); }catch{} }
+};
+const shuffle = (a) => { for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const colorOf = (id) => COLORS[[...id].reduce((s,c)=>s+c.charCodeAt(0),0) % COLORS.length];
+const genCode = () => Array.from({length:4},()=>LETTERS[Math.floor(Math.random()*LETTERS.length)]).join("");
+let toastTimer;
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("on"),2200); }
+
+const configured = !Object.values(firebaseConfig).some(v => String(v).includes("PEGA_AQUI"));
+
+/* ============ 4. ESTADO LOCAL ============ */
+const S = {
+  view:"home", code:null, meta:null, players:{}, votes:{}, finalVotes:null,
+  pid: LS.get("pid") || (Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-3)),
+  name: LS.get("name") || "",
+  emoji: LS.get("emoji") || EMOJIS[Math.floor(Math.random()*EMOJIS.length)],
+  sel:[], rounds:DEFAULT_ROUNDS, err:"",
+  prefill: (new URLSearchParams(location.search).get("sala") || "").toUpperCase().slice(0,4)
+};
+LS.set("pid", S.pid);
+
+let db, offset = 0, unsubs = [], votesOff = null, votesQ = -1, tick = null;
+let revealing = -1, animatedQ = -1, loadingFinal = false;
+const now = () => Date.now() + offset;
+const metaRef = () => ref(db, `rooms/${S.code}/meta`);
+const isHost = () => S.meta && S.meta.host === S.pid;
+
+/* ============ 5. LÓGICA DE SALA ============ */
+async function createRoom(){
+  if(!checkName()) return;
+  S.err=""; render();
+  try{
+    for(let i=0;i<8;i++){
+      const code = genCode();
+      const snap = await get(ref(db, `rooms/${code}/meta`));
+      if(snap.exists()) continue;
+      await set(ref(db, `rooms/${code}/meta`), { host:S.pid, state:"lobby", q:0, created:now() });
+      await enter(code);
+      return;
+    }
+    fail("No pude crear la sala. Intenta otra vez.");
+  }catch(e){ fail("No hay conexión con el servidor. Revisa tu internet."); }
+}
+
+async function joinRoom(){
+  if(!checkName()) return;
+  const code = ($("#code")?.value || "").trim().toUpperCase();
+  if(code.length !== 4){ return fail("El código tiene 4 letras."); }
+  S.err="";
+  try{
+    const m = (await get(ref(db, `rooms/${code}/meta`))).val();
+    if(!m) return fail("No encontré esa sala. Revisa el código.");
+    if(m.state !== "lobby"){
+      const already = (await get(ref(db, `rooms/${code}/players/${S.pid}`))).exists();
+      if(!already) return fail("Esa partida ya empezó. Espera a la siguiente.");
+    }
+    await enter(code);
+  }catch(e){ fail("No hay conexión con el servidor. Revisa tu internet."); }
+}
+
+function checkName(){
+  S.name = ($("#name")?.value ?? S.name).trim();
+  if(!S.name){ fail("Escribe tu nombre para entrar."); return false; }
+  LS.set("name", S.name); LS.set("emoji", S.emoji);
+  return true;
+}
+function fail(msg){ S.err = msg; S.view = "home"; render(); }
+
+async function enter(code){
+  const res = await runTransaction(ref(db, `rooms/${code}/players`), cur => {
+    cur = cur || {};
+    if(!cur[S.pid] && Object.keys(cur).length >= MAX_PLAYERS) return;
+    cur[S.pid] = { name:S.name, emoji:S.emoji, online:true };
+    return cur;
+  });
+  if(!res.committed){ fail(`La sala está llena (máximo ${MAX_PLAYERS}).`); return false; }
+  attach(code);
+  return true;
+}
+
+function attach(code){
+  cleanup();
+  S.code = code; LS.set("code", code);
+  const base = `rooms/${code}`;
+  const meRef = ref(db, `${base}/players/${S.pid}/online`);
+  unsubs.push(onValue(ref(db, ".info/connected"), s => {
+    if(s.val()){ onDisconnect(meRef).set(false); set(meRef, true); }
+  }));
+  unsubs.push(onValue(ref(db, `${base}/meta`), s => {
+    const prev = S.meta; S.meta = s.val();
+    if(!S.meta){ leaveLocal("La sala se cerró."); return; }
+    onMeta(prev);
+  }));
+  unsubs.push(onValue(ref(db, `${base}/players`), s => {
+    S.players = s.val() || {}; render(); maybeReveal();
+  }));
+  tick = setInterval(onTick, 250);
+  render();
+}
+
+function cleanup(){
+  unsubs.forEach(u => u()); unsubs = [];
+  stopVotes(); clearInterval(tick); tick = null;
+}
+function leaveLocal(msg){
+  cleanup();
+  S.code=null; S.meta=null; S.players={}; S.votes={}; S.finalVotes=null; S.sel=[];
+  LS.del("code"); S.err = msg || ""; S.view="home"; render();
+}
+async function leaveRoom(){
+  const code = S.code;
+  try{
+    await onDisconnect(ref(db, `rooms/${code}/players/${S.pid}/online`)).cancel();
+    cleanup();
+    await set(ref(db, `rooms/${code}/players/${S.pid}`), null);
+  }catch{}
+  leaveLocal("");
+}
+
+function onMeta(prev){
+  const m = S.meta;
+  if(m.state === "lobby"){
+    S.sel=[]; S.finalVotes=null; stopVotes(); revealing=-1; animatedQ=-1; loadingFinal=false;
+  }
+  if(m.state === "question" || m.state === "results"){
+    watchVotes(m.q);
+    if(m.state === "question" && (!prev || prev.state !== "question" || prev.q !== m.q)){ S.sel=[]; revealing=-1; }
+  }
+  if(m.state === "final"){
+    stopVotes();
+    if(!S.finalVotes && !loadingFinal) loadFinal();
+  }
+  render(); maybeReveal();
+}
+
+function watchVotes(q){
+  if(votesQ === q) return;
+  stopVotes(); votesQ = q; S.votes = {};
+  votesOff = onValue(ref(db, `rooms/${S.code}/votes/${q}`), s => {
+    S.votes = s.val() || {}; render(); maybeReveal();
+  });
+}
+function stopVotes(){ if(votesOff){ votesOff(); votesOff=null; } votesQ=-1; }
+
+async function loadFinal(){
+  loadingFinal = true;
+  try{ S.finalVotes = (await get(ref(db, `rooms/${S.code}/votes`))).val() || {}; }
+  catch{ S.finalVotes = {}; }
+  render();
+}
+
+/* Reveal automático: todos votaron, o se acabó el tiempo */
+function maybeReveal(){
+  const m = S.meta;
+  if(!m || m.state !== "question" || revealing === m.q) return;
+  const online = Object.keys(S.players).filter(id => S.players[id].online);
+  const voted = online.filter(id => S.votes[id]).length;
+  if(now() >= m.endsAt || (online.length > 0 && voted >= online.length)) reveal();
+}
+function reveal(){
+  const q = S.meta.q; revealing = q;
+  runTransaction(metaRef(), cur => {
+    if(cur && cur.state === "question" && cur.q === q){ cur.state = "results"; return cur; }
+  }).catch(() => { revealing = -1; });
+}
+
+function startGame(){
+  if(Object.keys(S.players).length < MIN_PLAYERS) return;
+  const order = shuffle([...QUESTIONS.keys()]).slice(0, Math.min(S.rounds, QUESTIONS.length));
+  runTransaction(metaRef(), cur => {
+    if(cur && cur.state === "lobby"){
+      cur.state="question"; cur.q=0; cur.order=order; cur.endsAt = now() + SECONDS*1000; return cur;
+    }
+  });
+}
+function nextQ(){
+  const q = S.meta.q;
+  runTransaction(metaRef(), cur => {
+    if(cur && cur.state === "results" && cur.q === q){
+      if(q + 1 >= cur.order.length){ cur.state = "final"; }
+      else { cur.q = q + 1; cur.state = "question"; cur.endsAt = now() + SECONDS*1000; }
+      return cur;
+    }
+  });
+}
+function playAgain(){
+  update(ref(db, `rooms/${S.code}`), {
+    "meta/state":"lobby", "meta/q":0, "meta/order":null, "meta/endsAt":null, "votes":null
+  });
+}
+
+const candidates = () => Object.keys(S.players).filter(id => id !== S.pid);
+function maxVotes(){
+  const Q = QUESTIONS[S.meta.order[S.meta.q]];
+  return Math.max(1, Math.min(Q.n || 1, candidates().length));
+}
+function toggleVote(id){
+  if(S.meta.state !== "question" || S.votes[S.pid]) return;
+  const i = S.sel.indexOf(id);
+  if(i >= 0) S.sel.splice(i,1);
+  else { if(S.sel.length >= maxVotes()) S.sel.shift(); S.sel.push(id); }
+  render();
+}
+async function sendVote(){
+  if(!S.sel.length || S.meta.state !== "question") return;
+  try{ await set(ref(db, `rooms/${S.code}/votes/${S.meta.q}/${S.pid}`), S.sel); }
+  catch{ toast("No se pudo enviar. Intenta otra vez."); }
+}
+
+async function share(){
+  const url = `${location.origin}${location.pathname}?sala=${S.code}`;
+  try{
+    if(navigator.share){ await navigator.share({ title:"¿Quién es más probable?", text:`Entra a mi sala ${S.code}`, url }); return; }
+    await navigator.clipboard.writeText(url); toast("Enlace copiado");
+  }catch(e){ if(e.name !== "AbortError") toast("Código de sala: " + S.code); }
+}
+
+/* ============ 6. VISTAS ============ */
+function tally(votesObj){
+  const c = {};
+  for(const v of Object.values(votesObj || {})){
+    for(const t of (Array.isArray(v) ? v : Object.values(v || {}))){ if(S.players[t]) c[t] = (c[t]||0) + 1; }
+  }
+  return c;
+}
+
+function vSetup(){
+  return `<section class="screen"><h1>Falta conectar Firebase</h1>
+  <p class="sub">Abre <b>index.html</b>, busca <b>firebaseConfig</b> y pega ahí los datos de tu proyecto. Los pasos están en GUIA.md.</p></section>`;
+}
+function vLoading(){ return `<section class="screen"><h2>Entrando a la sala…</h2></section>`; }
+
+function vHome(){
+  return `<section class="screen">
+    <h1>¿Quién es más probable?</h1>
+    <p class="sub">Juego de fiesta para hasta ${MAX_PLAYERS} amigos. Cada uno juega desde su celular.</p>
+    ${S.err ? `<p class="err" role="alert">${esc(S.err)}</p>` : ""}
+    <label>Tu nombre<input id="name" maxlength="14" autocomplete="off" value="${esc(S.name)}" placeholder="Cómo te dicen"></label>
+    <div class="emojis" role="group" aria-label="Elige tu avatar">
+      ${EMOJIS.map(e => `<button type="button" data-act="emoji" data-e="${e}" aria-pressed="${e===S.emoji}" aria-label="Avatar ${e}">${e}</button>`).join("")}
+    </div>
+    <label>Código de sala<input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" value="${esc(S.prefill)}" placeholder="ABCD"></label>
+    <button class="btn primary" data-act="join">Entrar a la sala</button>
+    <button class="btn" data-act="create">Crear una sala nueva</button>
+  </section>`;
+}
+
+function vLobby(){
+  const ids = Object.keys(S.players), host = isHost();
+  const hostName = S.players[S.meta.host]?.name || "el anfitrión";
+  const tiles = ids.map((id,i) => {
+    const p = S.players[id];
+    return `<div class="tile ${p.online?"":"off"} ${id===S.pid?"me":""}" style="--c:${colorOf(id)};--d:${-((i*0.37)%2.6).toFixed(2)}s">
+      <span class="av" aria-hidden="true">${esc(p.emoji)}</span>
+      <span class="nm">${esc(p.name)}${id===S.meta.host?" 👑":""}</span></div>`;
+  }).join("");
+  const missing = MIN_PLAYERS - ids.length;
+  return `<section class="screen">
+    <div class="roomcode"><span class="sub">Código de sala</span><strong>${S.code}</strong></div>
+    <button class="btn" data-act="share">Compartir enlace</button>
+    <p class="small">${ids.length} de ${MAX_PLAYERS} en la sala</p>
+    <div class="stage">${tiles}</div>
+    ${host ? `
+      <label>Cantidad de preguntas
+        <select id="rounds">${[5,10,15,20].map(n=>`<option value="${n}" ${n===S.rounds?"selected":""}>${n} preguntas</option>`).join("")}</select>
+      </label>
+      <button class="btn primary" data-act="start" ${missing>0?"disabled":""}>Empezar el juego</button>
+      ${missing>0 ? `<p class="small">Falta${missing>1?"n":""} ${missing} persona${missing>1?"s":""} para empezar.</p>` : ""}`
+    : `<p class="sub">Esperando a que ${esc(hostName)} empiece el juego…</p>`}
+    <button class="btn link" data-act="leave">Salir de la sala</button>
+  </section>`;
+}
+
+function timerHtml(m){
+  return `<div class="timer" aria-hidden="true"><i id="bar"></i></div>
+  <p class="small">Pregunta ${m.q+1} de ${m.order.length}. Quedan <b id="secs">${SECONDS}</b> s</p>`;
+}
+
+function vQuestion(){
+  const m = S.meta, Q = QUESTIONS[m.order[m.q]];
+  const ids = Object.keys(S.players), online = ids.filter(id => S.players[id].online);
+  const cnt = online.filter(id => S.votes[id]).length;
+  const voted = !!S.votes[S.pid], n = maxVotes();
+  const body = voted
+    ? `<div class="done"><span class="big" aria-hidden="true">✅</span><h3>Voto enviado</h3><p class="sub">${cnt} de ${online.length} ya votaron</p></div>`
+    : `<p class="hint">${n>1 ? `Elige hasta ${n} personas` : "Elige a una persona"}</p>
+       <div class="cands">${candidates().map(id => `
+         <button class="cand" data-act="vote" data-id="${id}" aria-pressed="${S.sel.includes(id)}">
+           <span class="e" aria-hidden="true">${esc(S.players[id].emoji)}</span><span class="t">${esc(S.players[id].name)}</span>
+         </button>`).join("")}</div>
+       <button class="btn primary" data-act="send" ${S.sel.length?"":"disabled"}>Enviar voto${n>1?` (${S.sel.length}/${n})`:""}</button>`;
+  return `<section class="screen">${timerHtml(m)}<h2>${esc(Q.t)}</h2>${body}
+    ${isHost() ? `<button class="btn" data-act="reveal">Revelar resultados ya</button>` : ""}</section>`;
+}
+
+function vResults(){
+  const m = S.meta, Q = QUESTIONS[m.order[m.q]];
+  const c = tally(S.votes);
+  const list = Object.keys(S.players).map(id => ({id, p:S.players[id], n:c[id]||0})).sort((a,b)=>b.n-a.n);
+  const top = list[0]?.n || 0, winners = top ? list.filter(x => x.n === top) : [];
+  const grow = animatedQ !== m.q; animatedQ = m.q;
+  const head = winners.length === 1 ? `Ganó ${esc(winners[0].p.name)}`
+    : winners.length > 1 ? `Empate` : `Nadie votó a tiempo`;
+  const sub = winners.length > 1 ? winners.map(w => esc(w.p.name)).join(", ") : (top ? `${top} voto${top>1?"s":""}` : "");
+  const rows = list.filter(x => x.n > 0).map(x => `
+    <div class="row"><span class="e" aria-hidden="true">${esc(x.p.emoji)}</span>
+      <span class="n">${esc(x.p.name)}</span><span class="v">${x.n}</span>
+      <div class="track"><div class="bar" style="--w:${Math.round(x.n/top*100)}%;--c:${colorOf(x.id)}"></div></div></div>`).join("");
+  const zero = list.filter(x => x.n === 0).map(x => esc(x.p.name)).join(", ");
+  const last = m.q + 1 >= m.order.length;
+  return `<section class="screen ${grow?"":"nogrow"}">
+    <p class="small">Pregunta ${m.q+1} de ${m.order.length}</p>
+    <h2>${esc(Q.t)}</h2>
+    <div class="winner"><span class="big" aria-hidden="true">${winners.length===1 ? esc(winners[0].p.emoji) : (winners.length ? "🤝" : "🤷")}</span>
+      <h3>${head}</h3>${sub ? `<p class="sub">${sub}</p>` : ""}</div>
+    <div class="rows">${rows}</div>
+    ${zero && top ? `<p class="small">Sin votos: ${zero}</p>` : ""}
+    ${isHost()
+      ? `<button class="btn primary" data-act="next">${last ? "Ver resultados finales" : "Siguiente pregunta"}</button>`
+      : `<p class="sub">Esperando al anfitrión…</p>`}
+  </section>`;
+}
+
+function vFinal(){
+  if(!S.finalVotes) return vLoading();
+  const m = S.meta, per = {};
+  for(const [qi, vs] of Object.entries(S.finalVotes)){
+    if(!vs) continue;
+    for(const [pid, n] of Object.entries(tally(vs))){
+      const p = per[pid] || (per[pid] = {total:0, best:null});
+      p.total += n;
+      if(!p.best || n > p.best.n) p.best = {qi:+qi, n};
+    }
+  }
+  const list = Object.keys(S.players).map(id => ({id, p:S.players[id], t:per[id]?.total||0, best:per[id]?.best}))
+    .sort((a,b) => b.t - a.t);
+  const cards = list.map((x,i) => {
+    const title = x.best ? `🏆 ${esc(QUESTIONS[m.order[x.best.qi]].s)} (${x.best.n} voto${x.best.n>1?"s":""})` : "Perfil bajo: nadie lo votó";
+    return `<div class="card"><span class="e" aria-hidden="true">${esc(x.p.emoji)}</span>
+      <span class="n">${i===0 && x.t ? "👑 " : ""}${esc(x.p.name)}, ${x.t} voto${x.t===1?"":"s"}</span><span class="t">${title}</span></div>`;
+  }).join("");
+  return `<section class="screen"><h1>Resultados finales</h1><div class="rank">${cards}</div>
+    ${isHost() ? `<button class="btn primary" data-act="again">Jugar otra vez</button>` : `<p class="sub">El anfitrión puede iniciar otra partida.</p>`}
+    <button class="btn link" data-act="leave">Salir de la sala</button></section>`;
+}
+
+function render(){
+  let html;
+  if(!configured) html = vSetup();
+  else if(S.view === "loading") html = vLoading();
+  else if(!S.code) html = vHome();
+  else if(!S.meta) html = vLoading();
+  else html = ({lobby:vLobby, question:vQuestion, results:vResults, final:vFinal}[S.meta.state] || vHome)();
+  $("#app").innerHTML = html;
+  onTick();
+}
+
+function onTick(){
+  const m = S.meta;
+  if(!m || m.state !== "question") return;
+  const left = Math.max(0, m.endsAt - now());
+  const bar = $("#bar"), secs = $("#secs");
+  if(bar){ bar.style.width = (left/(SECONDS*1000)*100) + "%"; bar.classList.toggle("low", left < 5000); }
+  if(secs) secs.textContent = Math.ceil(left/1000);
+  maybeReveal();
+}
+
+/* ============ 7. EVENTOS ============ */
+$("#app").addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if(!b) return;
+  const act = b.dataset.act;
+  if(act === "emoji"){ S.name = $("#name")?.value ?? S.name; S.prefill = $("#code")?.value.toUpperCase() ?? S.prefill; S.emoji = b.dataset.e; render(); }
+  else if(act === "join") joinRoom();
+  else if(act === "create") createRoom();
+  else if(act === "share") share();
+  else if(act === "start") startGame();
+  else if(act === "vote") toggleVote(b.dataset.id);
+  else if(act === "send") sendVote();
+  else if(act === "reveal") reveal();
+  else if(act === "next") nextQ();
+  else if(act === "again") playAgain();
+  else if(act === "leave") leaveRoom();
+});
+$("#app").addEventListener("change", e => { if(e.target.id === "rounds") S.rounds = +e.target.value; });
+$("#app").addEventListener("keydown", e => { if(e.key === "Enter" && e.target.id === "code") joinRoom(); });
+
+/* ============ 8. ARRANQUE ============ */
+async function boot(){
+  render();
+  if(!configured) return;
+  db = getDatabase(initializeApp(firebaseConfig));
+  onValue(ref(db, ".info/serverTimeOffset"), s => { offset = s.val() || 0; });
+  const saved = LS.get("code");
+  if(!saved) return;
+  S.view = "loading"; render();
+  try{
+    const [m, p] = await Promise.all([get(ref(db, `rooms/${saved}/meta`)), get(ref(db, `rooms/${saved}/players/${S.pid}`))]);
+    if(m.exists() && p.exists()){
+      S.name = p.val().name; S.emoji = p.val().emoji;
+      if(await enter(saved)) return;
+    }
+  }catch{}
+  LS.del("code"); S.view = "home"; render();
+}
+boot();
+</script>
+</body>
+</html>
