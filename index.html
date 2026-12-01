@@ -9,113 +9,141 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
 <style>
-:root{
-  --grape:#241B4B; --grape2:#33276B; --grape3:#43348A;
-  --paper:#FFF4E0; --muted:#C9BFEA;
-  --pink:#FF5C93; --sun:#FFC93C; --aqua:#4FE3C1;
+/* Cada modo/categoría define su propia paleta. Todo el resto usa estas variables. */
+:root,body[data-cat="home"],body[data-cat="mezcla"]{
+  --bg:#241B4B; --s1:#33276B; --s2:#43348A; --accent:#FFC93C; --hot:#FF5C93; --on:#241B4B;
 }
+body[data-cat="amigos"],.catcard[data-cat="amigos"]{
+  --bg:#0E2C40; --s1:#16415C; --s2:#1F5878; --accent:#4FE3C1; --hot:#FFC93C; --on:#0A2231;
+}
+body[data-cat="pareja"],.catcard[data-cat="pareja"]{
+  --bg:#3A1030; --s1:#55194A; --s2:#6E2561; --accent:#FF86B3; --hot:#FFD36B; --on:#3A1030;
+}
+body[data-cat="borrachera"],.catcard[data-cat="borrachera"]{
+  --bg:#3A2208; --s1:#55320F; --s2:#70441B; --accent:#FFB02E; --hot:#FF6A3D; --on:#3A2208;
+}
+body[data-cat="fuerte"],.catcard[data-cat="fuerte"]{
+  --bg:#2A0A12; --s1:#44111F; --s2:#5E1B2E; --accent:#FF4D5E; --hot:#FFA94D; --on:#2A0A12;
+}
+.catcard[data-cat="mezcla"]{--s1:#33276B; --s2:#43348A; --accent:#C7B8FF; --hot:#FF5C93; --on:#241B4B}
+:root{--text:#FFF4E0;--muted:#CFC6EC}
 *{box-sizing:border-box;margin:0}
 html{-webkit-text-size-adjust:100%}
 body{
-  min-height:100dvh;background:var(--grape);color:var(--paper);
+  min-height:100dvh;background:var(--bg);color:var(--text);transition:background .4s;
   font:500 1rem/1.4 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   touch-action:manipulation;
 }
 #app{max-width:480px;margin:0 auto;padding:20px 18px 40px}
 .screen{display:flex;flex-direction:column;gap:16px}
-h1{font-size:clamp(2.2rem,9vw,3rem);line-height:1;font-weight:800;letter-spacing:-.02em}
+h1{font-size:clamp(2.1rem,9vw,2.9rem);line-height:1.02;font-weight:800;letter-spacing:-.02em}
 h2{font-size:clamp(1.5rem,6.4vw,2rem);line-height:1.15;font-weight:800;letter-spacing:-.01em}
-h3{font-size:1.3rem;font-weight:800}
+h3{font-size:1.25rem;font-weight:800}
 .sub,.hint,.small{color:var(--muted)}
 .small{font-size:.9rem}
 label{display:flex;flex-direction:column;gap:6px;font-weight:700}
-input,select{
-  font:inherit;font-size:1.1rem;color:var(--paper);background:var(--grape2);
-  border:2px solid var(--grape3);border-radius:14px;padding:12px 14px;min-height:50px;width:100%;
+input,select,textarea{
+  font:inherit;font-size:1.1rem;color:var(--text);background:var(--s1);
+  border:2px solid var(--s2);border-radius:14px;padding:12px 14px;min-height:50px;width:100%;
 }
-input::placeholder{color:#8e84c4}
+textarea{resize:vertical}
+input::placeholder,textarea::placeholder{color:#9a90cc}
 #code{text-align:center;letter-spacing:.3em;font-weight:800;text-transform:uppercase}
 .btn{
   display:block;width:100%;min-height:52px;border:0;border-radius:16px;cursor:pointer;
-  font:inherit;font-weight:800;font-size:1.05rem;padding:14px 18px;background:var(--grape3);color:var(--paper);
+  font:inherit;font-weight:800;font-size:1.05rem;padding:14px 18px;background:var(--s2);color:var(--text);
 }
-.btn.primary{background:var(--sun);color:var(--grape)}
+.btn.primary{background:var(--accent);color:var(--on)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-.btn.link{background:none;min-height:44px;color:var(--muted);font-weight:700;text-decoration:underline}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
-.err{background:#5b1f3f;border-left:5px solid var(--pink);padding:10px 12px;border-radius:10px}
+.btn.link{background:none;min-height:44px;color:var(--muted);font-weight:700;text-decoration:underline;width:auto;align-self:flex-start;padding:8px 4px}
+.btn.sm{min-height:40px;width:auto;padding:8px 14px;font-size:.95rem}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #4FE3C1;outline-offset:2px}
+.err{background:#5b1f3f;border-left:5px solid var(--hot);padding:10px 12px;border-radius:10px}
 
-.emojis{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
-.emojis button{
-  font-size:1.6rem;aspect-ratio:1;border-radius:14px;border:3px solid transparent;
-  background:var(--grape2);cursor:pointer;
+/* Avatares */
+.ava{display:block;border-radius:50%;background:var(--c,var(--s2));overflow:hidden;flex:0 0 auto}
+.ava svg{display:block;width:100%;height:100%}
+.preview{display:grid;place-items:center;padding:6px 0}
+.opts{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
+.opt{flex:0 0 auto;border:3px solid transparent;border-radius:50%;background:none;padding:0;cursor:pointer;line-height:0}
+.opt[aria-pressed="true"]{border-color:var(--accent)}
+.opt.sw{width:44px;height:44px}
+
+/* Menú */
+.me{display:flex;align-items:center;gap:14px}
+.codebox{display:grid;grid-template-columns:1fr auto;gap:8px}
+.codebox .btn{width:auto}
+.game{
+  display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;padding:16px;border:0;
+  border-left:8px solid var(--accent);border-radius:20px;background:var(--s1);color:inherit;font:inherit;text-align:left;cursor:pointer;
 }
-.emojis button[aria-pressed="true"]{border-color:var(--sun);background:var(--grape3)}
+.game p{color:var(--muted)}
+.game.soon{opacity:.55;cursor:not-allowed;border-left-color:var(--s2)}
+.badge{font-size:.8rem;font-weight:800;padding:2px 10px;border-radius:99px;background:var(--s2);color:var(--text)}
+.badge.on{background:var(--accent);color:var(--on)}
+.games,.cats{display:flex;flex-direction:column;gap:12px}
 
 /* Sala de espera */
 .roomcode{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.roomcode strong{font-size:3rem;letter-spacing:.14em;font-weight:800;color:var(--sun)}
+.roomcode strong{font-size:3rem;letter-spacing:.14em;font-weight:800;color:var(--accent)}
 .stage{
   display:grid;grid-template-columns:repeat(3,1fr);gap:18px 8px;
-  padding:22px 10px;background:var(--grape2);border-radius:28px;min-height:150px;
+  padding:22px 10px;background:var(--s1);border-radius:28px;min-height:150px;
 }
 .tile{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
-.av{
-  width:64px;height:64px;border-radius:50%;background:var(--c);
-  display:grid;place-items:center;font-size:2rem;
-  animation:float 2.6s ease-in-out var(--d) infinite alternate;
-}
+.tile .ava{animation:float 2.6s ease-in-out var(--d) infinite alternate}
 .tile.off{opacity:.4}
-.tile.me .nm{color:var(--sun)}
+.tile.me .nm{color:var(--accent)}
 .nm{font-size:.88rem;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @keyframes float{from{transform:translateY(0)}to{transform:translateY(-9px)}}
 
 /* Pregunta */
-.timer{height:8px;border-radius:99px;background:var(--grape2);overflow:hidden}
-.timer i{display:block;height:100%;width:100%;background:var(--sun);border-radius:inherit;transition:width .25s linear,background .3s}
-.timer i.low{background:var(--pink)}
+.timer{height:8px;border-radius:99px;background:var(--s1);overflow:hidden}
+.timer i{display:block;height:100%;width:100%;background:var(--accent);border-radius:inherit;transition:width .25s linear,background .3s}
+.timer i.low{background:var(--hot)}
 .cands{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cand{
   display:flex;align-items:center;gap:10px;min-height:58px;padding:10px 12px;border-radius:16px;
-  border:3px solid transparent;background:var(--grape2);color:inherit;font:inherit;font-weight:700;
+  border:3px solid transparent;background:var(--s1);color:inherit;font:inherit;font-weight:700;
   text-align:left;cursor:pointer;min-width:0;
 }
-.cand .e{font-size:1.6rem}
 .cand .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
-.cand[aria-pressed="true"]{border-color:var(--pink);background:#5b2a74}
-.cand[aria-pressed="true"]::after{content:"✓";color:var(--pink);font-weight:800}
-.done{text-align:center;display:flex;flex-direction:column;gap:6px;padding:28px 0}
-.big{font-size:3.4rem}
+.cand[aria-pressed="true"]{border-color:var(--hot);background:var(--s2)}
+.cand[aria-pressed="true"]::after{content:"✓";color:var(--hot);font-weight:800}
+.done{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;padding:28px 0}
+.big{font-size:3.4rem;line-height:1}
 
 /* Resultados */
 .winner{
-  background:var(--grape2);border-radius:24px;padding:22px 16px;text-align:center;
-  display:flex;flex-direction:column;align-items:center;gap:6px;
+  background:var(--s1);border-radius:24px;padding:22px 16px;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
 }
-.winner .big{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
-.nogrow .winner .big{animation:none}
+.winner .pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+.nogrow .winner .pop{animation:none}
 @keyframes pop{from{transform:scale(.5)}to{transform:scale(1)}}
 .rows{display:flex;flex-direction:column;gap:12px}
 .row{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center}
-.row .e{font-size:1.5rem;grid-row:span 2}
+.row .ava{grid-row:span 2}
 .row .n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row .v{font-weight:800;color:var(--sun)}
-.track{grid-column:2 / 4;height:14px;border-radius:99px;background:var(--grape2)}
+.row .v{font-weight:800;color:var(--accent)}
+.track{grid-column:2 / 4;height:14px;border-radius:99px;background:var(--s1)}
 .bar{height:100%;border-radius:inherit;background:var(--c);width:var(--w);animation:grow .8s cubic-bezier(.2,.8,.2,1)}
 .nogrow .bar{animation:none}
 @keyframes grow{from{width:0}}
 
-/* Final */
+/* Final y lista de preguntas */
 .rank{display:flex;flex-direction:column;gap:10px}
-.card{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;background:var(--grape2);border-radius:18px;padding:12px 14px;align-items:center}
-.card .e{font-size:1.9rem;grid-row:span 2}
+.card{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;background:var(--s1);border-radius:18px;padding:12px 14px;align-items:center}
+.card .ava{grid-row:span 2}
 .card .n{font-weight:800}
 .card .t{color:var(--muted);font-size:.92rem}
+.qi{background:var(--s1);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.qa{display:flex;gap:8px}
 
 #toast{
   position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
-  background:var(--paper);color:var(--grape);font-weight:800;padding:10px 16px;border-radius:99px;
+  background:var(--text);color:var(--bg);font-weight:800;padding:10px 16px;border-radius:99px;
   opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
 }
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -127,71 +155,185 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <body>
 <main id="app"></main>
 <div id="toast" role="status" aria-live="polite"></div>
-
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, onValue, get, set, update, runTransaction, onDisconnect }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-
-const firebaseConfig = {
-  apiKey: "AIzaSyBlWA2f_izW1l3uCkwfZER5yD1wJZtQNe0",
-  authDomain: "juego-fiesta-1a031.firebaseapp.com",
-  databaseURL: "https://juego-fiesta-1a031-default-rtdb.firebaseio.com",
-  projectId: "juego-fiesta-1a031",
-  storageBucket: "juego-fiesta-1a031.firebasestorage.app",
-  messagingSenderId: "690282589538",
-  appId: "1:690282589538:web:410813d3ea9e2c6685d03b",
-  measurementId: "G-1QM2B3R9VQ"
-};
+/* ============ 1. CONFIGURACIÓN ============ */
+// Los datos de Firebase van en config.js (se sube una sola vez).
+let firebaseConfig = null;
+try{ ({ firebaseConfig } = await import("./config.js")); }catch{}
+const configured = !!firebaseConfig && !Object.values(firebaseConfig).some(v => String(v).includes("PEGA_AQUI"));
 
 const MAX_PLAYERS = 15;   // máximo de personas en la sala
 const MIN_PLAYERS = 2;    // para empezar (recomendado 3 o más)
 const SECONDS = 20;       // tiempo por pregunta
 const DEFAULT_ROUNDS = 10;
 
-/* ============ 2. BANCO DE PREGUNTAS ============ */
-// t: pregunta · s: título para el resumen final · n: votos permitidos (por defecto 1)
-const QUESTIONS = [
-  {t:"¿Quién es más probable que llegue tarde a su propia boda?", s:"Llegar tarde a su boda"},
-  {t:"¿Quién se quedaría dormido en plena fiesta?", s:"Dormirse en la fiesta"},
-  {t:"¿Quién lloraría primero viendo una película?", s:"Llorar en las películas"},
-  {t:"¿Quién haría el mayor ridículo bailando?", s:"Bailar sin vergüenza"},
-  {t:"¿Quién sobreviviría más tiempo en una isla desierta?", s:"Sobrevivir en una isla"},
-  {t:"¿Quién se haría famoso en TikTok?", s:"Hacerse famoso en TikTok"},
-  {t:"¿Quién le escribiría a su ex a las 3 de la mañana?", s:"Escribirle a su ex de madrugada"},
-  {t:"¿Quién gastaría toda su plata en una sola noche?", s:"Gastar todo en una noche"},
-  {t:"¿Quién se perdería en su propia ciudad?", s:"Perderse en su ciudad"},
-  {t:"Elige a 2: ¿quiénes se casarían primero?", s:"Casarse primero", n:2},
-  {t:"Elige a 2: ¿quiénes harían el mejor dúo para robar un banco?", s:"Robar un banco", n:2},
-  {t:"¿Quién mentiría mejor sin que se le note?", s:"Mentir sin que se note"},
-  {t:"¿Quién se quedaría con el micrófono toda la noche en el karaoke?", s:"Dueño del karaoke"},
-  {t:"¿Quién empezaría una pelea de comida?", s:"Pelea de comida"},
-  {t:"¿Quién se comería la última porción sin preguntar?", s:"Robar la última porción"},
-  {t:"¿Quién dejaría el celular sonando en pleno cine?", s:"Celular sonando en el cine"},
-  {t:"¿Quién llegaría a ser presidente?", s:"Ser presidente"},
-  {t:"¿Quién cambiaría de look después de una ruptura?", s:"Cambio de look tras una ruptura"},
-  {t:"Elige a 2: ¿quiénes serían pareja si estuvieran solteros?", s:"Mejor pareja", n:2},
-  {t:"¿Quién guardaría mejor un secreto?", s:"Guardar secretos"},
-  {t:"¿Quién contaría el secreto de otro «sin querer»?", s:"Chismoso oficial"},
-  {t:"¿Quién sería el último en irse de la fiesta?", s:"Último en irse"},
-  {t:"¿Quién se iría de la fiesta sin despedirse?", s:"Irse sin despedirse"},
-  {t:"Elige a 3: ¿a quiénes llevarías a un apocalipsis zombi?", s:"Equipo anti-zombis", n:3},
-  {t:"¿Quién se pondría a cocinar a medianoche?", s:"Cocinar a medianoche"},
-  {t:"¿Quién olvidaría su propio cumpleaños?", s:"Olvidar su cumpleaños"},
-  {t:"¿Quién ganaría un reality show?", s:"Ganar un reality"},
-  {t:"¿Quién se tatuaría algo por impulso?", s:"Tatuarse por impulso"},
-  {t:"Elige a 2: ¿quiénes entrarían en pánico si se queda trabado el ascensor?", s:"Pánico en el ascensor", n:2},
-  {t:"¿Quién tendría una empresa millonaria?", s:"Empresario millonario"},
-  {t:"¿Quién nombraría a su ex en cualquier conversación?", s:"Nombrar a su ex"},
-  {t:"¿Quién subiría una foto vergonzosa de otro?", s:"Subir fotos vergonzosas"}
+/* ============ 2. CATEGORÍAS Y JUEGOS ============ */
+const CATS = {
+  amigos:     { name:"Amigos",     desc:"Tardanzas, plata y chismes entre amigos." },
+  pareja:     { name:"Pareja",     desc:"Amor, celos y citas." },
+  borrachera: { name:"Borrachera", desc:"Para cuando ya van varias rondas.", adult:true },
+  fuerte:     { name:"Fuerte",     desc:"Sin filtro y subido de tono.", adult:true },
+  mezcla:     { name:"Mezcla",     desc:"Un poco de amigos, pareja y borrachera." }
+};
+const GAMES = [
+  { name:"¿Quién es más probable?", desc:"Votan entre todos y se revela quién se lleva el título.", on:true },
+  { name:"Yo nunca nunca",          desc:"Marca si lo hiciste y mira cuántos cayeron." },
+  { name:"A o B",                   desc:"Dos opciones, un voto y se ve cómo se divide el grupo." },
+  { name:"Verdad o reto",           desc:"La app elige a alguien al azar y le toca responder." }
 ];
 
-const EMOJIS = ["😎","🤠","🥳","😈","🤖","👻","🦄","🐸","🐙","🦊","🐼","🐯","🦁","🐵","🍕","🌮","🔥","⚡","🌈","🎸","👑","💀","🧠","🍀"];
+/* ============ 3. BANCO BASE DE PREGUNTAS ============ */
+// t: pregunta · s: título para el resumen final · n: votos permitidos (por defecto 1)
+// Las que agregues desde "Mis preguntas" se guardan en Firebase y se mezclan con estas.
+const BASE = {
+  amigos: [
+    {t:"¿Quién llegaría tarde a su propia boda?", s:"Llegar tarde a su boda"},
+    {t:"¿Quién se quedaría dormido en plena fiesta?", s:"Dormirse en la fiesta"},
+    {t:"¿Quién lloraría primero viendo una película?", s:"Llorar en las películas"},
+    {t:"¿Quién haría el mayor ridículo bailando?", s:"Bailar sin vergüenza"},
+    {t:"¿Quién sobreviviría más tiempo en una isla desierta?", s:"Sobrevivir en una isla"},
+    {t:"¿Quién se haría famoso en TikTok?", s:"Hacerse famoso en TikTok"},
+    {t:"¿Quién gastaría toda su plata en una sola noche?", s:"Gastar todo en una noche"},
+    {t:"¿Quién se perdería en su propia ciudad?", s:"Perderse en su ciudad"},
+    {t:"¿Quién mentiría mejor sin que se le note?", s:"Mentir sin que se note"},
+    {t:"¿Quién se quedaría con el micrófono toda la noche en el karaoke?", s:"Dueño del karaoke"},
+    {t:"¿Quién se comería la última porción sin preguntar?", s:"Robar la última porción"},
+    {t:"¿Quién dejaría el celular sonando en pleno cine?", s:"Celular sonando en el cine"},
+    {t:"¿Quién llegaría a ser presidente?", s:"Ser presidente"},
+    {t:"¿Quién guardaría mejor un secreto?", s:"Guardar secretos"},
+    {t:"¿Quién contaría el secreto de otro «sin querer»?", s:"Chismoso oficial"},
+    {t:"¿Quién sería el último en irse de la fiesta?", s:"Último en irse"},
+    {t:"¿Quién se iría de la fiesta sin despedirse?", s:"Irse sin despedirse"},
+    {t:"¿Quién se pondría a cocinar a medianoche?", s:"Cocinar a medianoche"},
+    {t:"¿Quién olvidaría su propio cumpleaños?", s:"Olvidar su cumpleaños"},
+    {t:"¿Quién ganaría un reality show?", s:"Ganar un reality"},
+    {t:"¿Quién se tatuaría algo por impulso?", s:"Tatuarse por impulso"},
+    {t:"¿Quién tendría una empresa millonaria?", s:"Empresario millonario"},
+    {t:"¿Quién subiría una foto vergonzosa de otro?", s:"Subir fotos vergonzosas"},
+    {t:"¿Quién diría «ya voy» y seguiría en la cama?", s:"«Ya voy» desde la cama"},
+    {t:"¿Quiénes harían el mejor dúo para robar un banco?", s:"Robar un banco", n:2},
+    {t:"¿A quiénes llevarías a un apocalipsis zombi?", s:"Equipo anti-zombis", n:3},
+    {t:"¿Quiénes entrarían en pánico si se queda trabado el ascensor?", s:"Pánico en el ascensor", n:2},
+    {t:"¿Quiénes se casarían primero?", s:"Casarse primero", n:2}
+  ],
+  pareja: [
+    {t:"¿Quién diría «te quiero» primero?", s:"Decir «te quiero» primero"},
+    {t:"¿Quién olvidaría el aniversario?", s:"Olvidar el aniversario"},
+    {t:"¿Quién revisaría el celular de su pareja?", s:"Revisar el celular de su pareja"},
+    {t:"¿Quién sería el más celoso?", s:"El más celoso"},
+    {t:"¿Quién escribiría el mensaje más largo después de una pelea?", s:"Mensajes eternos tras pelear"},
+    {t:"¿Quién lloraría en su propia boda?", s:"Llorar en su boda"},
+    {t:"¿Quién le prepararía una sorpresa romántica a su pareja?", s:"Sorpresa romántica"},
+    {t:"¿Quién se enamoraría en un viaje de vacaciones?", s:"Enamorarse de vacaciones"},
+    {t:"¿Quién sería el primero en tener hijos?", s:"Primero en tener hijos"},
+    {t:"¿Quién dejaría en visto a su pareja por horas?", s:"Dejar en visto"},
+    {t:"¿Quién planearía la mejor cita?", s:"La mejor cita"},
+    {t:"¿Quién terminaría una relación por mensaje?", s:"Terminar por mensaje"},
+    {t:"¿Quién volvería con su ex?", s:"Volver con su ex"},
+    {t:"¿Quién le pondría apodos cursis a su pareja?", s:"Apodos cursis"},
+    {t:"¿Quién subiría demasiadas fotos con su pareja?", s:"Fotos de pareja en redes"},
+    {t:"¿Quién se casaría con alguien que conoció hace un mes?", s:"Casarse de apuro"},
+    {t:"¿Quién pagaría la cuenta en la primera cita?", s:"Pagar la primera cita"},
+    {t:"¿Quién tendría la relación más larga?", s:"Relación más larga"},
+    {t:"¿Quién se haría el difícil en una conquista?", s:"Hacerse el difícil"},
+    {t:"¿Quién escribiría una carta de amor a mano?", s:"Carta de amor a mano"},
+    {t:"¿Quién hablaría de su ex en cualquier conversación?", s:"Nombrar a su ex"},
+    {t:"¿Quién diría «no estoy celoso» estando celoso?", s:"«No estoy celoso»"},
+    {t:"¿Quiénes serían pareja si estuvieran solteros?", s:"Mejor pareja", n:2}
+  ],
+  borrachera: [
+    {t:"¿Quién se emborracharía primero?", s:"Primero en emborracharse"},
+    {t:"¿Quién terminaría bailando sobre la mesa?", s:"Bailar sobre la mesa"},
+    {t:"¿Quién le escribiría a su ex borracho?", s:"Escribirle a su ex borracho"},
+    {t:"¿Quién se dormiría en el baño?", s:"Dormirse en el baño"},
+    {t:"¿Quién terminaría cantando a gritos en la calle?", s:"Cantar a gritos en la calle"},
+    {t:"¿Quién diría «es la última» y pediría otra ronda?", s:"«La última» y otra ronda"},
+    {t:"¿Quién no recordaría nada al día siguiente?", s:"No recordar nada"},
+    {t:"¿Quién se haría mejor amigo de un desconocido?", s:"Amigo de desconocidos"},
+    {t:"¿Quién lloraría contando su vida a las 3 de la mañana?", s:"Llorar a las 3 a. m."},
+    {t:"¿Quién pediría comida a las 4 de la mañana?", s:"Pedir comida de madrugada"},
+    {t:"¿Quién aguantaría más tragos sin inmutarse?", s:"El de más aguante"},
+    {t:"¿Quién perdería el celular en la noche?", s:"Perder el celular"},
+    {t:"¿Quién terminaría cuidando a todos los demás?", s:"Cuidar a todos"},
+    {t:"¿Quién soltaría una verdad incómoda estando borracho?", s:"Soltar verdades incómodas"},
+    {t:"¿Quién se quedaría dormido en el sofá del anfitrión?", s:"Dormir en el sofá ajeno"},
+    {t:"¿Quién se pondría romántico con cualquiera?", s:"Romántico con cualquiera"},
+    {t:"¿Quién insistiría en poner su propia playlist?", s:"Dueño de la playlist"},
+    {t:"¿Quién haría un brindis eterno?", s:"Brindis eterno"},
+    {t:"¿Quién se subiría a cantar sin que lo inviten?", s:"Cantante sin invitación"},
+    {t:"¿Quién se perdería de regreso a su casa?", s:"Perderse al volver"},
+    {t:"¿Quién publicaría algo que borraría al día siguiente?", s:"Publicar y borrar"},
+    {t:"¿Quiénes terminarían abrazados llorando?", s:"Abrazados llorando", n:2}
+  ],
+  fuerte: [
+    {t:"¿Quién ha tenido más parejas?", s:"Más parejas"},
+    {t:"¿Quién coquetearía con el mesero para conseguir descuento?", s:"Coquetear por un descuento"},
+    {t:"¿Quién se besaría con un desconocido esta noche?", s:"Besar a un desconocido"},
+    {t:"¿Quién mandaría un mensaje atrevido a la persona equivocada?", s:"Mensaje atrevido equivocado"},
+    {t:"¿Quién se metería en un lío por un ex?", s:"Lío por un ex"},
+    {t:"¿Quién tendría dos citas el mismo día?", s:"Dos citas el mismo día"},
+    {t:"¿Quién se ha enamorado de alguien prohibido?", s:"Amor prohibido"},
+    {t:"¿Quién guarda más fotos comprometedoras?", s:"Fotos comprometedoras"},
+    {t:"¿Quién besaría mejor?", s:"El que mejor besa"},
+    {t:"¿Quién se pondría más rojo si le preguntan por su vida íntima?", s:"Rojo como tomate"},
+    {t:"¿Quién se animaría a una aventura de una noche?", s:"Aventura de una noche"},
+    {t:"¿Quién ha mentido para escapar de una cita?", s:"Mentir para escapar de una cita"},
+    {t:"¿Quién ligaría más en una discoteca?", s:"El que más liga"},
+    {t:"¿Quién le pediría el número a un desconocido?", s:"Pedir un número"},
+    {t:"¿Quién tiene el peor historial de citas?", s:"Peor historial de citas"},
+    {t:"¿Quién ya está pensando en alguien de esta sala?", s:"Pensando en alguien de la sala"},
+    {t:"¿Quién ha stalkeado más a su ex en redes?", s:"Stalkear a su ex"},
+    {t:"¿Quién aceptaría un reto atrevido sin pensarlo?", s:"Aceptar retos atrevidos"},
+    {t:"¿Quién tendría más suerte en el amor este año?", s:"Suerte en el amor"},
+    {t:"¿Quién tiene el secreto más grande de esta sala?", s:"El mayor secreto"},
+    {t:"¿Quién diría una verdad de la que se arrepentiría?", s:"Verdad de la que se arrepiente"},
+    {t:"¿Quiénes tendrían química si se quedaran encerrados solos?", s:"Química al máximo", n:2}
+  ]
+};
+
+/* ============ 4. AVATARES (caritas armadas con SVG) ============ */
+const FACES = ["#FFD166","#FF9F80","#8DE3C8","#A5B4FF","#FF8FB1","#C6F068","#7FD6FF","#E7B8FF"];
+const S_ = 'stroke="#222" stroke-width="4" fill="none" stroke-linecap="round"';
+const EYES = [
+  `<circle cx="36" cy="46" r="5" fill="#222"/><circle cx="64" cy="46" r="5" fill="#222"/>`,
+  `<path d="M29 49Q36 39 43 49M57 49Q64 39 71 49" ${S_}/>`,
+  `<circle cx="36" cy="46" r="9" fill="#fff"/><circle cx="64" cy="46" r="9" fill="#fff"/><circle cx="38" cy="47" r="4.5" fill="#222"/><circle cx="62" cy="47" r="4.5" fill="#222"/>`,
+  `<path d="M29 47H43M57 47H71" ${S_}/>`,
+  `<circle cx="36" cy="46" r="5" fill="#222"/><path d="M57 49Q64 39 71 49" ${S_}/>`,
+  `<path d="M31 41L41 51M41 41L31 51M59 41L69 51M69 41L59 51" ${S_}/>`
+];
+const MOUTHS = [
+  `<path d="M34 62Q50 80 66 62" ${S_}/>`,
+  `<path d="M32 60Q50 88 68 60Z" fill="#6b1d2a"/><path d="M35 61H65Q61 68 50 68Q39 68 35 61Z" fill="#fff"/>`,
+  `<path d="M38 68H62" ${S_}/>`,
+  `<path d="M34 62Q50 80 66 62" ${S_}/><path d="M44 71Q50 86 56 71Z" fill="#FF6B8B"/>`,
+  `<ellipse cx="50" cy="70" rx="7" ry="9" fill="#6b1d2a"/>`,
+  `<path d="M38 68Q52 75 64 62" ${S_}/>`
+];
+const ACCS = [
+  ``,
+  `<rect x="24" y="38" width="22" height="14" rx="6" fill="#111"/><rect x="54" y="38" width="22" height="14" rx="6" fill="#111"/><path d="M46 44H54" stroke="#111" stroke-width="3"/>`,
+  `<path d="M50 4L68 28H32Z" fill="#FF5C93"/><circle cx="50" cy="5" r="4" fill="#FFC93C"/><path d="M38 20H62" stroke="#FFC93C" stroke-width="3"/>`,
+  `<path d="M30 24L34 6L42 16L50 4L58 16L66 6L70 24Z" fill="#FFC93C"/><rect x="30" y="22" width="40" height="6" rx="2" fill="#E0A800"/>`,
+  `<circle cx="36" cy="46" r="11" fill="none" stroke="#222" stroke-width="3"/><circle cx="64" cy="46" r="11" fill="none" stroke="#222" stroke-width="3"/><path d="M47 46H53" stroke="#222" stroke-width="3"/>`,
+  `<path d="M50 62Q42 56 32 62Q38 70 50 64Q62 70 68 62Q58 56 50 62Z" fill="#3b2314"/>`,
+  `<path d="M12 56A38 38 0 0 1 88 56" stroke="#333" stroke-width="6" fill="none"/><rect x="6" y="50" width="12" height="22" rx="6" fill="#FF5C93"/><rect x="82" y="50" width="12" height="22" rx="6" fill="#FF5C93"/>`
+];
+const PARTS = [FACES, EYES, MOUTHS, ACCS];
+const parseAv = (s) => { const p = String(s||"").split("-").map(Number); return PARTS.map((a,i) => (((p[i]||0) % a.length) + a.length) % a.length); };
+const setPart = (av, i, v) => { const p = parseAv(av); p[i] = v; return p.join("-"); };
+const randAv = () => PARTS.map(a => Math.floor(Math.random()*a.length)).join("-");
+const avSvg = (av) => { const [f,e,m,a] = parseAv(av); return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="52" r="40" fill="${FACES[f]}"/>${EYES[e]}${MOUTHS[m]}${ACCS[a]}</svg>`; };
+const avh = (av, size, c) => `<span class="ava" style="width:${size}px;height:${size}px${c ? `;--c:${c}` : ""}">${avSvg(av)}</span>`;
+
 const COLORS = ["#FF5C93","#FFC93C","#4FE3C1","#8C7BFF","#FF8A4C","#5CC8FF"];
 const LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ";
 
-/* ============ 3. UTILIDADES ============ */
+/* ============ 5. UTILIDADES ============ */
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS = {
@@ -202,38 +344,40 @@ const LS = {
 const shuffle = (a) => { for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 const colorOf = (id) => COLORS[[...id].reduce((s,c)=>s+c.charCodeAt(0),0) % COLORS.length];
 const genCode = () => Array.from({length:4},()=>LETTERS[Math.floor(Math.random()*LETTERS.length)]).join("");
+const shortTitle = (t) => { const x = t.replace(/[¿?]/g,"").trim(); return x.length > 40 ? x.slice(0,39) + "…" : x; };
 let toastTimer;
-function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("on"),2200); }
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("on"),2400); }
 
-const configured = !Object.values(firebaseConfig).some(v => String(v).includes("PEGA_AQUI"));
-
-/* ============ 4. ESTADO LOCAL ============ */
+/* ============ 6. ESTADO LOCAL ============ */
 const S = {
-  view:"home", code:null, meta:null, players:{}, votes:{}, finalVotes:null,
+  view: LS.get("name") ? "menu" : "profile",
+  code:null, meta:null, players:{}, votes:{}, finalVotes:null,
   pid: LS.get("pid") || (Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-3)),
   name: LS.get("name") || "",
-  emoji: LS.get("emoji") || EMOJIS[Math.floor(Math.random()*EMOJIS.length)],
-  sel:[], rounds:DEFAULT_ROUNDS, err:"",
+  av: LS.get("av") || randAv(),
+  sel:[], rounds:DEFAULT_ROUNDS, err:"", pending:null, starting:false,
+  bank:{}, bankErr:"", qf:"todas", qd:{t:"", c:"amigos", n:1, edit:null},
   prefill: (new URLSearchParams(location.search).get("sala") || "").toUpperCase().slice(0,4)
 };
 LS.set("pid", S.pid);
 
-let db, offset = 0, unsubs = [], votesOff = null, votesQ = -1, tick = null;
+let db, offset = 0, unsubs = [], votesOff = null, votesQ = -1, bankOff = null, tick = null;
 let revealing = -1, animatedQ = -1, loadingFinal = false;
 const now = () => Date.now() + offset;
 const metaRef = () => ref(db, `rooms/${S.code}/meta`);
 const isHost = () => S.meta && S.meta.host === S.pid;
+const catOf = () => (S.meta && S.meta.cat) || "mezcla";
 
-/* ============ 5. LÓGICA DE SALA ============ */
-async function createRoom(){
-  if(!checkName()) return;
-  S.err=""; render();
+function go(view){ S.view = view; S.err = ""; render(); window.scrollTo(0,0); }
+
+/* ============ 7. LÓGICA DE SALA ============ */
+async function createRoom(cat){
+  S.err = ""; S.pending = null;
   try{
     for(let i=0;i<8;i++){
       const code = genCode();
-      const snap = await get(ref(db, `rooms/${code}/meta`));
-      if(snap.exists()) continue;
-      await set(ref(db, `rooms/${code}/meta`), { host:S.pid, state:"lobby", q:0, created:now() });
+      if((await get(ref(db, `rooms/${code}/meta`))).exists()) continue;
+      await set(ref(db, `rooms/${code}/meta`), { host:S.pid, state:"lobby", q:0, cat, created:now() });
       await enter(code);
       return;
     }
@@ -242,10 +386,9 @@ async function createRoom(){
 }
 
 async function joinRoom(){
-  if(!checkName()) return;
   const code = ($("#code")?.value || "").trim().toUpperCase();
-  if(code.length !== 4){ return fail("El código tiene 4 letras."); }
-  S.err="";
+  if(code.length !== 4) return fail("El código tiene 4 letras.");
+  S.err = "";
   try{
     const m = (await get(ref(db, `rooms/${code}/meta`))).val();
     if(!m) return fail("No encontré esa sala. Revisa el código.");
@@ -257,19 +400,13 @@ async function joinRoom(){
   }catch(e){ fail("No hay conexión con el servidor. Revisa tu internet."); }
 }
 
-function checkName(){
-  S.name = ($("#name")?.value ?? S.name).trim();
-  if(!S.name){ fail("Escribe tu nombre para entrar."); return false; }
-  LS.set("name", S.name); LS.set("emoji", S.emoji);
-  return true;
-}
-function fail(msg){ S.err = msg; S.view = "home"; render(); }
+function fail(msg){ S.err = msg; render(); }
 
 async function enter(code){
   const res = await runTransaction(ref(db, `rooms/${code}/players`), cur => {
     cur = cur || {};
     if(!cur[S.pid] && Object.keys(cur).length >= MAX_PLAYERS) return;
-    cur[S.pid] = { name:S.name, emoji:S.emoji, online:true };
+    cur[S.pid] = { name:S.name, av:S.av, online:true };
     return cur;
   });
   if(!res.committed){ fail(`La sala está llena (máximo ${MAX_PLAYERS}).`); return false; }
@@ -300,11 +437,12 @@ function attach(code){
 function cleanup(){
   unsubs.forEach(u => u()); unsubs = [];
   stopVotes(); clearInterval(tick); tick = null;
+  if(bankOff){ bankOff(); bankOff = null; }
 }
 function leaveLocal(msg){
   cleanup();
   S.code=null; S.meta=null; S.players={}; S.votes={}; S.finalVotes=null; S.sel=[];
-  LS.del("code"); S.err = msg || ""; S.view="home"; render();
+  LS.del("code"); S.err = msg || ""; S.view = S.name ? "menu" : "profile"; render(); window.scrollTo(0,0);
 }
 async function leaveRoom(){
   const code = S.code;
@@ -319,7 +457,7 @@ async function leaveRoom(){
 function onMeta(prev){
   const m = S.meta;
   if(m.state === "lobby"){
-    S.sel=[]; S.finalVotes=null; stopVotes(); revealing=-1; animatedQ=-1; loadingFinal=false;
+    S.sel=[]; S.finalVotes=null; stopVotes(); revealing=-1; animatedQ=-1; loadingFinal=false; S.starting=false;
   }
   if(m.state === "question" || m.state === "results"){
     watchVotes(m.q);
@@ -330,6 +468,7 @@ function onMeta(prev){
     if(!S.finalVotes && !loadingFinal) loadFinal();
   }
   render(); maybeReveal();
+  if(!prev || prev.state !== m.state) window.scrollTo(0,0);
 }
 
 function watchVotes(q){
@@ -363,20 +502,34 @@ function reveal(){
   }).catch(() => { revealing = -1; });
 }
 
-function startGame(){
-  if(Object.keys(S.players).length < MIN_PLAYERS) return;
-  const order = shuffle([...QUESTIONS.keys()]).slice(0, Math.min(S.rounds, QUESTIONS.length));
+/* Arma el pool: preguntas base de la categoría + las que guardaste en "Mis preguntas" */
+function poolFor(cat, bank){
+  const cats = cat === "mezcla" ? ["amigos","pareja","borrachera"] : [cat];
+  const base = cats.flatMap(c => BASE[c] || []);
+  const extra = Object.values(bank || {})
+    .filter(q => q && q.t && cats.includes(q.c))
+    .map(q => ({ t:q.t, s:q.s || shortTitle(q.t), n:q.n || 1 }));
+  return base.concat(extra);
+}
+
+async function startGame(){
+  if(S.starting || Object.keys(S.players).length < MIN_PLAYERS) return;
+  S.starting = true; render();
+  let bank = {};
+  try{ bank = (await get(ref(db, "bank"))).val() || {}; }catch{}
+  const pool = shuffle(poolFor(catOf(), bank));
+  const qs = pool.slice(0, Math.min(S.rounds, pool.length));
   runTransaction(metaRef(), cur => {
     if(cur && cur.state === "lobby"){
-      cur.state="question"; cur.q=0; cur.order=order; cur.endsAt = now() + SECONDS*1000; return cur;
+      cur.state="question"; cur.q=0; cur.qs=qs; cur.endsAt = now() + SECONDS*1000; return cur;
     }
-  });
+  }).catch(() => { S.starting = false; render(); });
 }
 function nextQ(){
   const q = S.meta.q;
   runTransaction(metaRef(), cur => {
     if(cur && cur.state === "results" && cur.q === q){
-      if(q + 1 >= cur.order.length){ cur.state = "final"; }
+      if(q + 1 >= cur.qs.length){ cur.state = "final"; }
       else { cur.q = q + 1; cur.state = "question"; cur.endsAt = now() + SECONDS*1000; }
       return cur;
     }
@@ -384,15 +537,13 @@ function nextQ(){
 }
 function playAgain(){
   update(ref(db, `rooms/${S.code}`), {
-    "meta/state":"lobby", "meta/q":0, "meta/order":null, "meta/endsAt":null, "votes":null
+    "meta/state":"lobby", "meta/q":0, "meta/qs":null, "meta/endsAt":null, "votes":null
   });
 }
 
 const candidates = () => Object.keys(S.players).filter(id => id !== S.pid);
-function maxVotes(){
-  const Q = QUESTIONS[S.meta.order[S.meta.q]];
-  return Math.max(1, Math.min(Q.n || 1, candidates().length));
-}
+const curQ = () => S.meta.qs[S.meta.q];
+const maxVotes = () => Math.max(1, Math.min(curQ().n || 1, candidates().length));
 function toggleVote(id){
   if(S.meta.state !== "question" || S.votes[S.pid]) return;
   const i = S.sel.indexOf(id);
@@ -414,7 +565,28 @@ async function share(){
   }catch(e){ if(e.name !== "AbortError") toast("Código de sala: " + S.code); }
 }
 
-/* ============ 6. VISTAS ============ */
+/* ============ 8. MIS PREGUNTAS (editor dentro de la app) ============ */
+function openBank(){
+  if(bankOff){ bankOff(); bankOff = null; }
+  S.bankErr = ""; S.view = "bank"; S.err = "";
+  bankOff = onValue(ref(db, "bank"),
+    s => { S.bank = s.val() || {}; S.bankErr = ""; if(!S.code && S.view === "bank") render(); },
+    () => { S.bankErr = "No pude leer las preguntas. Actualiza las reglas de Firebase (mira GUIA.md)."; if(S.view === "bank") render(); });
+  render(); window.scrollTo(0,0);
+}
+function closeBank(){ if(bankOff){ bankOff(); bankOff = null; } go("menu"); }
+async function saveQ(){
+  const d = S.qd, t = d.t.trim();
+  if(t.length < 8){ toast("Escribe la pregunta completa."); return; }
+  const id = d.edit || (Date.now().toString(36) + Math.random().toString(36).slice(2,5));
+  try{
+    await set(ref(db, `bank/${id}`), { t, s:shortTitle(t), n:+d.n || 1, c:d.c });
+    S.qd = { t:"", c:d.c, n:1, edit:null }; toast("Pregunta guardada");
+  }catch{ toast("No se pudo guardar. Revisa las reglas de Firebase."); }
+  render();
+}
+
+/* ============ 9. VISTAS ============ */
 function tally(votesObj){
   const c = {};
   for(const v of Object.values(votesObj || {})){
@@ -422,25 +594,97 @@ function tally(votesObj){
   }
   return c;
 }
+const errHtml = () => S.err ? `<p class="err" role="alert">${esc(S.err)}</p>` : "";
 
 function vSetup(){
   return `<section class="screen"><h1>Falta conectar Firebase</h1>
-  <p class="sub">Abre <b>index.html</b>, busca <b>firebaseConfig</b> y pega ahí los datos de tu proyecto. Los pasos están en GUIA.md.</p></section>`;
+  <p class="sub">Abre <b>config.js</b>, pega ahí los datos de tu proyecto y súbelo a GitHub junto a index.html. Los pasos están en GUIA.md.</p></section>`;
 }
 function vLoading(){ return `<section class="screen"><h2>Entrando a la sala…</h2></section>`; }
 
-function vHome(){
+function builderHtml(){
+  const [f,e,m,a] = parseAv(S.av), cur = [f,e,m,a];
+  const btn = (i, v, inner, extra="") => `<button type="button" class="opt ${extra}" data-act="part" data-i="${i}" data-v="${v}" aria-pressed="${cur[i]===v}" aria-label="Opción ${v+1}" ${extra ? `style="background:${FACES[v]}"` : ""}>${inner}</button>`;
+  const rows = [
+    ["Color", FACES.map((_,v) => btn(0, v, "", "sw"))],
+    ["Ojos", EYES.map((_,v) => btn(1, v, avh(setPart(S.av,1,v), 52)))],
+    ["Boca", MOUTHS.map((_,v) => btn(2, v, avh(setPart(S.av,2,v), 52)))],
+    ["Accesorio", ACCS.map((_,v) => btn(3, v, avh(setPart(S.av,3,v), 52)))]
+  ];
+  return rows.map(([t, items]) => `<div><p class="small">${t}</p><div class="opts">${items.join("")}</div></div>`).join("");
+}
+
+function vProfile(){
   return `<section class="screen">
-    <h1>¿Quién es más probable?</h1>
-    <p class="sub">Juego de fiesta para hasta ${MAX_PLAYERS} amigos. Cada uno juega desde su celular.</p>
-    ${S.err ? `<p class="err" role="alert">${esc(S.err)}</p>` : ""}
+    <h1>Crea tu personaje</h1>
+    <div class="preview">${avh(S.av, 120)}</div>
+    <button class="btn" data-act="dice">Al azar</button>
     <label>Tu nombre<input id="name" maxlength="14" autocomplete="off" value="${esc(S.name)}" placeholder="Cómo te dicen"></label>
-    <div class="emojis" role="group" aria-label="Elige tu avatar">
-      ${EMOJIS.map(e => `<button type="button" data-act="emoji" data-e="${e}" aria-pressed="${e===S.emoji}" aria-label="Avatar ${e}">${e}</button>`).join("")}
+    ${builderHtml()}
+    ${errHtml()}
+    <button class="btn primary" data-act="saveprofile">Listo</button>
+  </section>`;
+}
+
+function vMenu(){
+  return `<section class="screen">
+    <div class="me">${avh(S.av, 60)}<div><h2>${esc(S.name)}</h2><button class="btn link" data-act="editprofile">Editar personaje</button></div></div>
+    ${errHtml()}
+    <div>
+      <p class="sub">¿Te invitaron? Entra con el código.</p>
+      <div class="codebox"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" value="${esc(S.prefill)}" placeholder="ABCD" aria-label="Código de sala"><button class="btn primary" data-act="join">Entrar</button></div>
     </div>
-    <label>Código de sala<input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" value="${esc(S.prefill)}" placeholder="ABCD"></label>
-    <button class="btn primary" data-act="join">Entrar a la sala</button>
-    <button class="btn" data-act="create">Crear una sala nueva</button>
+    <h3>O crea una sala</h3>
+    <div class="games">${GAMES.map(g => g.on
+      ? `<button class="game" data-act="opencats"><h3>${g.name}</h3><p>${g.desc}</p><span class="badge on">Disponible</span></button>`
+      : `<button class="game soon" disabled><h3>${g.name}</h3><p>${g.desc}</p><span class="badge">Próximamente</span></button>`).join("")}</div>
+    <button class="btn" data-act="bank">Mis preguntas</button>
+  </section>`;
+}
+
+function vCats(){
+  return `<section class="screen">
+    <button class="btn link" data-act="menu">Volver</button>
+    <h2>¿Qué tipo de preguntas?</h2>
+    <p class="sub">Para ¿Quién es más probable?</p>
+    <div class="cats">${Object.entries(CATS).map(([id,c]) => `
+      <button class="game catcard" data-cat="${id}" data-act="cat" data-c="${id}">
+        <h3>${c.name}</h3><p>${c.desc}</p>${c.adult ? `<span class="badge on">+18</span>` : ""}
+      </button>`).join("")}</div>
+  </section>`;
+}
+
+function vAge(){
+  return `<section class="screen">
+    <h2>Solo para mayores de 18</h2>
+    <p class="sub">Estas preguntas son subidas de tono y pueden incomodar. Si hay alcohol de por medio, toma con responsabilidad.</p>
+    <button class="btn primary" data-act="age-ok">Tengo 18 o más, continuar</button>
+    <button class="btn" data-act="opencats">Volver</button>
+  </section>`;
+}
+
+function vBank(){
+  const d = S.qd, cats = ["amigos","pareja","borrachera","fuerte"];
+  const list = Object.entries(S.bank || {})
+    .filter(([,q]) => q && (S.qf === "todas" || q.c === S.qf))
+    .sort((a,b) => a[0] < b[0] ? 1 : -1);
+  return `<section class="screen">
+    <button class="btn link" data-act="closebank">Volver al menú</button>
+    <h2>Mis preguntas</h2>
+    <p class="sub">Las que agregues se mezclan con las incluidas en la categoría que elijas.</p>
+    ${S.bankErr ? `<p class="err" role="alert">${esc(S.bankErr)}</p>` : ""}
+    <label>Pregunta<textarea id="qt" maxlength="140" rows="3" placeholder="¿Quién es más probable que…?">${esc(d.t)}</textarea></label>
+    <label>Categoría<select id="qc">${cats.map(c => `<option value="${c}" ${d.c===c?"selected":""}>${CATS[c].name}</option>`).join("")}</select></label>
+    <label>Votos por persona<select id="qn">${[1,2,3].map(n => `<option value="${n}" ${+d.n===n?"selected":""}>${n}</option>`).join("")}</select></label>
+    <button class="btn primary" data-act="bank-save">${d.edit ? "Guardar cambios" : "Guardar pregunta"}</button>
+    ${d.edit ? `<button class="btn" data-act="bank-cancel">Cancelar edición</button>` : ""}
+    <h3>Guardadas (${list.length})</h3>
+    <label>Mostrar<select id="qf"><option value="todas" ${S.qf==="todas"?"selected":""}>Todas</option>${cats.map(c => `<option value="${c}" ${S.qf===c?"selected":""}>${CATS[c].name}</option>`).join("")}</select></label>
+    <div class="rank">${list.length ? list.map(([id,q]) => `
+      <div class="qi"><p>${esc(q.t)}</p>
+        <p class="small">${esc(CATS[q.c]?.name || "")}${q.n>1 ? `, ${q.n} votos` : ""}</p>
+        <div class="qa"><button class="btn sm" data-act="bank-edit" data-id="${id}">Editar</button><button class="btn sm" data-act="bank-del" data-id="${id}">Borrar</button></div>
+      </div>`).join("") : `<p class="sub">Todavía no hay preguntas aquí. Escribe la primera arriba.</p>`}</div>
   </section>`;
 }
 
@@ -449,21 +693,22 @@ function vLobby(){
   const hostName = S.players[S.meta.host]?.name || "el anfitrión";
   const tiles = ids.map((id,i) => {
     const p = S.players[id];
-    return `<div class="tile ${p.online?"":"off"} ${id===S.pid?"me":""}" style="--c:${colorOf(id)};--d:${-((i*0.37)%2.6).toFixed(2)}s">
-      <span class="av" aria-hidden="true">${esc(p.emoji)}</span>
+    return `<div class="tile ${p.online?"":"off"} ${id===S.pid?"me":""}" style="--d:${(-((i*0.37)%2.6)).toFixed(2)}s">
+      ${avh(p.av, 64, colorOf(id))}
       <span class="nm">${esc(p.name)}${id===S.meta.host?" 👑":""}</span></div>`;
   }).join("");
   const missing = MIN_PLAYERS - ids.length;
   return `<section class="screen">
     <div class="roomcode"><span class="sub">Código de sala</span><strong>${S.code}</strong></div>
+    <p class="sub">Categoría: ${esc(CATS[catOf()]?.name || "")}</p>
     <button class="btn" data-act="share">Compartir enlace</button>
     <p class="small">${ids.length} de ${MAX_PLAYERS} en la sala</p>
     <div class="stage">${tiles}</div>
     ${host ? `
       <label>Cantidad de preguntas
-        <select id="rounds">${[5,10,15,20].map(n=>`<option value="${n}" ${n===S.rounds?"selected":""}>${n} preguntas</option>`).join("")}</select>
+        <select id="rounds">${[5,10,15,20].map(n => `<option value="${n}" ${n===S.rounds?"selected":""}>${n} preguntas</option>`).join("")}</select>
       </label>
-      <button class="btn primary" data-act="start" ${missing>0?"disabled":""}>Empezar el juego</button>
+      <button class="btn primary" data-act="start" ${(missing>0 || S.starting)?"disabled":""}>${S.starting ? "Armando preguntas…" : "Empezar el juego"}</button>
       ${missing>0 ? `<p class="small">Falta${missing>1?"n":""} ${missing} persona${missing>1?"s":""} para empezar.</p>` : ""}`
     : `<p class="sub">Esperando a que ${esc(hostName)} empiece el juego…</p>`}
     <button class="btn link" data-act="leave">Salir de la sala</button>
@@ -472,11 +717,11 @@ function vLobby(){
 
 function timerHtml(m){
   return `<div class="timer" aria-hidden="true"><i id="bar"></i></div>
-  <p class="small">Pregunta ${m.q+1} de ${m.order.length}. Quedan <b id="secs">${SECONDS}</b> s</p>`;
+  <p class="small">Pregunta ${m.q+1} de ${m.qs.length}. Quedan <b id="secs">${SECONDS}</b> s</p>`;
 }
 
 function vQuestion(){
-  const m = S.meta, Q = QUESTIONS[m.order[m.q]];
+  const m = S.meta, Q = curQ();
   const ids = Object.keys(S.players), online = ids.filter(id => S.players[id].online);
   const cnt = online.filter(id => S.votes[id]).length;
   const voted = !!S.votes[S.pid], n = maxVotes();
@@ -485,7 +730,7 @@ function vQuestion(){
     : `<p class="hint">${n>1 ? `Elige hasta ${n} personas` : "Elige a una persona"}</p>
        <div class="cands">${candidates().map(id => `
          <button class="cand" data-act="vote" data-id="${id}" aria-pressed="${S.sel.includes(id)}">
-           <span class="e" aria-hidden="true">${esc(S.players[id].emoji)}</span><span class="t">${esc(S.players[id].name)}</span>
+           ${avh(S.players[id].av, 38, colorOf(id))}<span class="t">${esc(S.players[id].name)}</span>
          </button>`).join("")}</div>
        <button class="btn primary" data-act="send" ${S.sel.length?"":"disabled"}>Enviar voto${n>1?` (${S.sel.length}/${n})`:""}</button>`;
   return `<section class="screen">${timerHtml(m)}<h2>${esc(Q.t)}</h2>${body}
@@ -493,25 +738,24 @@ function vQuestion(){
 }
 
 function vResults(){
-  const m = S.meta, Q = QUESTIONS[m.order[m.q]];
+  const m = S.meta, Q = curQ();
   const c = tally(S.votes);
   const list = Object.keys(S.players).map(id => ({id, p:S.players[id], n:c[id]||0})).sort((a,b)=>b.n-a.n);
   const top = list[0]?.n || 0, winners = top ? list.filter(x => x.n === top) : [];
   const grow = animatedQ !== m.q; animatedQ = m.q;
-  const head = winners.length === 1 ? `Ganó ${esc(winners[0].p.name)}`
-    : winners.length > 1 ? `Empate` : `Nadie votó a tiempo`;
+  const head = winners.length === 1 ? `Ganó ${esc(winners[0].p.name)}` : winners.length > 1 ? "Empate" : "Nadie votó a tiempo";
   const sub = winners.length > 1 ? winners.map(w => esc(w.p.name)).join(", ") : (top ? `${top} voto${top>1?"s":""}` : "");
+  const face = winners.length === 1 ? avh(winners[0].p.av, 96, colorOf(winners[0].id)) : `<span class="big" aria-hidden="true">${winners.length ? "🤝" : "🤷"}</span>`;
   const rows = list.filter(x => x.n > 0).map(x => `
-    <div class="row"><span class="e" aria-hidden="true">${esc(x.p.emoji)}</span>
+    <div class="row">${avh(x.p.av, 40, colorOf(x.id))}
       <span class="n">${esc(x.p.name)}</span><span class="v">${x.n}</span>
       <div class="track"><div class="bar" style="--w:${Math.round(x.n/top*100)}%;--c:${colorOf(x.id)}"></div></div></div>`).join("");
   const zero = list.filter(x => x.n === 0).map(x => esc(x.p.name)).join(", ");
-  const last = m.q + 1 >= m.order.length;
+  const last = m.q + 1 >= m.qs.length;
   return `<section class="screen ${grow?"":"nogrow"}">
-    <p class="small">Pregunta ${m.q+1} de ${m.order.length}</p>
+    <p class="small">Pregunta ${m.q+1} de ${m.qs.length}</p>
     <h2>${esc(Q.t)}</h2>
-    <div class="winner"><span class="big" aria-hidden="true">${winners.length===1 ? esc(winners[0].p.emoji) : (winners.length ? "🤝" : "🤷")}</span>
-      <h3>${head}</h3>${sub ? `<p class="sub">${sub}</p>` : ""}</div>
+    <div class="winner"><span class="pop">${face}</span><h3>${head}</h3>${sub ? `<p class="sub">${sub}</p>` : ""}</div>
     <div class="rows">${rows}</div>
     ${zero && top ? `<p class="small">Sin votos: ${zero}</p>` : ""}
     ${isHost()
@@ -534,8 +778,9 @@ function vFinal(){
   const list = Object.keys(S.players).map(id => ({id, p:S.players[id], t:per[id]?.total||0, best:per[id]?.best}))
     .sort((a,b) => b.t - a.t);
   const cards = list.map((x,i) => {
-    const title = x.best ? `🏆 ${esc(QUESTIONS[m.order[x.best.qi]].s)} (${x.best.n} voto${x.best.n>1?"s":""})` : "Perfil bajo: nadie lo votó";
-    return `<div class="card"><span class="e" aria-hidden="true">${esc(x.p.emoji)}</span>
+    const q = x.best && m.qs?.[x.best.qi];
+    const title = q ? `🏆 ${esc(q.s)} (${x.best.n} voto${x.best.n>1?"s":""})` : "Perfil bajo: nadie lo votó";
+    return `<div class="card">${avh(x.p.av, 48, colorOf(x.id))}
       <span class="n">${i===0 && x.t ? "👑 " : ""}${esc(x.p.name)}, ${x.t} voto${x.t===1?"":"s"}</span><span class="t">${title}</span></div>`;
   }).join("");
   return `<section class="screen"><h1>Resultados finales</h1><div class="rank">${cards}</div>
@@ -544,13 +789,17 @@ function vFinal(){
 }
 
 function render(){
+  document.body.dataset.cat = (S.code && S.meta) ? catOf() : "home";
   let html;
   if(!configured) html = vSetup();
-  else if(S.view === "loading") html = vLoading();
-  else if(!S.code) html = vHome();
-  else if(!S.meta) html = vLoading();
-  else html = ({lobby:vLobby, question:vQuestion, results:vResults, final:vFinal}[S.meta.state] || vHome)();
-  $("#app").innerHTML = html;
+  else if(S.code) html = !S.meta ? vLoading()
+    : ({lobby:vLobby, question:vQuestion, results:vResults, final:vFinal}[S.meta.state] || vLoading)();
+  else html = ({loading:vLoading, profile:vProfile, menu:vMenu, cats:vCats, age:vAge, bank:vBank}[S.view] || vMenu)();
+  const app = $("#app");
+  const rows = [...app.querySelectorAll(".opts")].map(e => e.scrollLeft), y = window.scrollY;
+  app.innerHTML = html;
+  app.querySelectorAll(".opts").forEach((e,i) => { e.scrollLeft = rows[i] || 0; });
+  if(window.scrollY !== y) window.scrollTo(0, y);
   onTick();
 }
 
@@ -564,13 +813,38 @@ function onTick(){
   maybeReveal();
 }
 
-/* ============ 7. EVENTOS ============ */
-$("#app").addEventListener("click", e => {
-  const b = e.target.closest("[data-act]"); if(!b) return;
+/* ============ 10. EVENTOS ============ */
+const app = $("#app");
+app.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if(!b || b.disabled) return;
   const act = b.dataset.act;
-  if(act === "emoji"){ S.name = $("#name")?.value ?? S.name; S.prefill = $("#code")?.value.toUpperCase() ?? S.prefill; S.emoji = b.dataset.e; render(); }
+  if(act === "part"){ S.av = setPart(S.av, +b.dataset.i, +b.dataset.v); render(); }
+  else if(act === "dice"){ S.av = randAv(); render(); }
+  else if(act === "saveprofile"){
+    const n = ($("#name")?.value ?? S.name).trim();
+    if(!n){ S.name = ""; return fail("Escribe tu nombre para continuar."); }
+    S.name = n; LS.set("name", n); LS.set("av", S.av); go("menu");
+  }
+  else if(act === "editprofile") go("profile");
   else if(act === "join") joinRoom();
-  else if(act === "create") createRoom();
+  else if(act === "opencats") go("cats");
+  else if(act === "menu") go("menu");
+  else if(act === "cat"){
+    const c = b.dataset.c;
+    if(CATS[c].adult){ S.pending = c; go("age"); } else createRoom(c);
+  }
+  else if(act === "age-ok") createRoom(S.pending);
+  else if(act === "bank") openBank();
+  else if(act === "closebank") closeBank();
+  else if(act === "bank-save") saveQ();
+  else if(act === "bank-cancel"){ S.qd = { t:"", c:S.qd.c, n:1, edit:null }; render(); }
+  else if(act === "bank-edit"){
+    const q = S.bank[b.dataset.id]; if(!q) return;
+    S.qd = { t:q.t, c:q.c, n:q.n || 1, edit:b.dataset.id }; render(); window.scrollTo(0,0);
+  }
+  else if(act === "bank-del"){
+    if(confirm("¿Borrar esta pregunta?")) set(ref(db, `bank/${b.dataset.id}`), null).catch(() => toast("No se pudo borrar."));
+  }
   else if(act === "share") share();
   else if(act === "start") startGame();
   else if(act === "vote") toggleVote(b.dataset.id);
@@ -580,10 +854,22 @@ $("#app").addEventListener("click", e => {
   else if(act === "again") playAgain();
   else if(act === "leave") leaveRoom();
 });
-$("#app").addEventListener("change", e => { if(e.target.id === "rounds") S.rounds = +e.target.value; });
-$("#app").addEventListener("keydown", e => { if(e.key === "Enter" && e.target.id === "code") joinRoom(); });
+app.addEventListener("input", e => {
+  const id = e.target.id;
+  if(id === "name") S.name = e.target.value;
+  else if(id === "code"){ S.prefill = e.target.value.toUpperCase().slice(0,4); }
+  else if(id === "qt") S.qd.t = e.target.value;
+});
+app.addEventListener("change", e => {
+  const id = e.target.id, v = e.target.value;
+  if(id === "rounds") S.rounds = +v;
+  else if(id === "qc") S.qd.c = v;
+  else if(id === "qn") S.qd.n = +v;
+  else if(id === "qf"){ S.qf = v; render(); }
+});
+app.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.id === "code") joinRoom(); });
 
-/* ============ 8. ARRANQUE ============ */
+/* ============ 11. ARRANQUE ============ */
 async function boot(){
   render();
   if(!configured) return;
@@ -595,11 +881,11 @@ async function boot(){
   try{
     const [m, p] = await Promise.all([get(ref(db, `rooms/${saved}/meta`)), get(ref(db, `rooms/${saved}/players/${S.pid}`))]);
     if(m.exists() && p.exists()){
-      S.name = p.val().name; S.emoji = p.val().emoji;
+      S.name = p.val().name; S.av = p.val().av || S.av;
       if(await enter(saved)) return;
     }
   }catch{}
-  LS.del("code"); S.view = "home"; render();
+  LS.del("code"); S.view = S.name ? "menu" : "profile"; render();
 }
 boot();
 </script>
