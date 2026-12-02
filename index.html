@@ -813,6 +813,17 @@ function vFinal(){
     <button class="btn link" data-act="leave">Salir de la sala</button></section>`;
 }
 
+function vBrokenRound(){
+  const host = isHost();
+  return `<section class="screen">
+    <div class="done"><span class="big" aria-hidden="true">⚠️</span>
+      <h2>La ronda no tiene una pregunta válida</h2>
+      <p class="sub">Los datos de esta ronda están incompletos. ${host ? "Puedes volver a la sala y comenzar otra partida." : "Pide al anfitrión que reinicie la ronda."}</p>
+    </div>
+    ${host ? `<button class="btn primary" data-act="recover">Volver a la sala</button>` : ""}
+  </section>`;
+}
+
 function render(){
   document.body.dataset.cat = (S.code && S.meta) ? catOf() : "home";
   let html;
