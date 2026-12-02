@@ -542,6 +542,7 @@ async function startGame(){
   }).catch(() => { S.starting = false; render(); });
 }
 function nextQ(){
+  if(!Array.isArray(S.meta?.qs) || !S.meta.qs.length) return recoverBrokenRound();
   const q = S.meta.q;
   runTransaction(metaRef(), cur => {
     if(cur && cur.state === "results" && cur.q === q){
@@ -551,6 +552,12 @@ function nextQ(){
     }
   });
 }
+function recoverBrokenRound(){
+  if(!S.code || !isHost()) return;
+  update(ref(db, `rooms/${S.code}`), {
+    "meta/state":"lobby", "meta/q":0, "meta/qs":null, "meta/endsAt":null, "votes":null
+  }).catch(e => { S.err = "No se pudo recuperar la partida: " + (e?.message || e); render(); });
+}
 function playAgain(){
   update(ref(db, `rooms/${S.code}`), {
     "meta/state":"lobby", "meta/q":0, "meta/qs":null, "meta/endsAt":null, "votes":null
@@ -558,8 +565,8 @@ function playAgain(){
 }
 
 const candidates = () => Object.keys(S.players).filter(id => id !== S.pid);
-const curQ = () => S.meta.qs[S.meta.q];
-const maxVotes = () => Math.max(1, Math.min(curQ().n || 1, candidates().length));
+const curQ = () => Array.isArray(S.meta?.qs) ? (S.meta.qs[S.meta.q] || null) : null;
+const maxVotes = () => Math.max(1, Math.min(curQ()?.n || 1, candidates().length));
 function toggleVote(id){
   if(S.meta.state !== "question" || S.votes[S.pid]) return;
   const i = S.sel.indexOf(id);
@@ -738,6 +745,7 @@ function timerHtml(m){
 
 function vQuestion(){
   const m = S.meta, Q = curQ();
+  if(!Q) return vBrokenRound();
   const ids = Object.keys(S.players), online = ids.filter(id => S.players[id].online);
   const cnt = online.filter(id => S.votes[id]).length;
   const voted = !!S.votes[S.pid], n = maxVotes();
@@ -755,6 +763,7 @@ function vQuestion(){
 
 function vResults(){
   const m = S.meta, Q = curQ();
+  if(!Q) return vBrokenRound();
   const c = tally(S.votes);
   const list = Object.keys(S.players).map(id => ({id, p:S.players[id], n:c[id]||0})).sort((a,b)=>b.n-a.n);
   const top = list[0]?.n || 0, winners = top ? list.filter(x => x.n === top) : [];
@@ -863,6 +872,7 @@ app.addEventListener("click", e => {
   }
   else if(act === "share") share();
   else if(act === "start") startGame();
+  else if(act === "recover") recoverBrokenRound();
   else if(act === "vote") toggleVote(b.dataset.id);
   else if(act === "send") sendVote();
   else if(act === "reveal") reveal();
