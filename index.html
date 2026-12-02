@@ -196,14 +196,7 @@ const genCode = () => Array.from({length:4},()=>LETTERS[Math.floor(Math.random()
 let toastTimer;
 function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("on"),2200); }
 
-const configured = !Object.values(firebaseConfig).some(v => String(v).includes("apiKey: "AIzaSyBlWA2f_izW1l3uCkwfZER5yD1wJZtQNe0",
-  authDomain: "juego-fiesta-1a031.firebaseapp.com",
-  databaseURL: "https://juego-fiesta-1a031-default-rtdb.firebaseio.com",
-  projectId: "juego-fiesta-1a031",
-  storageBucket: "juego-fiesta-1a031.firebasestorage.app",
-  messagingSenderId: "690282589538",
-  appId: "1:690282589538:web:444a6c80aee1700485d03b",
-  measurementId: "G-HTPE7XRT6Q""));
+const configured = !Object.values(firebaseConfig).some(v => String(v).includes("PEGA_AQUI"));
 
 /* ============ 4. ESTADO LOCAL ============ */
 const S = {
